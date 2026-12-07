@@ -14,6 +14,7 @@ from modules.script_callbacks import (on_ui_settings, CFGDenoisedParams, CFGDeno
 import json  # Presets.
 from json.decoder import JSONDecodeError
 import scripts.attention as att
+import scripts.reforge_native as rn
 from scripts.attention import (TOKENS, hook_forwards, reset_pmasks, savepmasks)
 from scripts.latent import (denoised_callback_s, denoiser_callback_s, lora_namer, setuploras, unloadlorafowards, forge_linear_forward)
 from scripts.regions import (MAXCOLREG, IDIM, KEYBRK, KEYBASE, KEYCOMM, KEYPROMPT, ALLKEYS, ALLALLKEYS,
@@ -248,12 +249,13 @@ class Script(modules.scripts.Script):
         self.is_sd2 = type(model).__name__ == "StableDiffusion2" or getattr(model,'is_sd2', False)
         self.is_sd1 = type(model).__name__ == "StableDiffusion" or getattr(model,'is_sd1', False)
         self.is_flux = type(model).__name__ == "Flux" or getattr(model,'is_flux', False)
-        self.is_llm_te = type(model).__name__ in LLM_TE_MODELS
+        self.dit_kind = rn.model_kind(model)
+        self.native = rn.is_native(model) # reForge samples these with ComfyUI's sampler, see reforge_native.py
+        self.is_llm_te = self.dit_kind in LLM_TE_MODELS
         # Attention mode on these takes a different route: the regions arrive as
         # separate conditionings rather than as chunks of one prompt, and they
         # are held apart inside the model's own attention. Prompt mode is left
         # out, it reads attention maps these do not produce in a usable shape.
-        self.dit_kind = type(model).__name__
         self.dit_attn = (self.dit_kind in att.DIT_ATTENTION_MODELS
                          and "Att" in self.calc and "Pro" not in self.mode)
         
@@ -527,6 +529,9 @@ class Script(modules.scripts.Script):
         if not any(key in tprompt for key in ALLALLKEYS) or not active:
             return unloader(self,p)
 
+        if rn.is_native(p.sd_model) and not rn.supported(rn.model_kind(p.sd_model), tabs2mode(rp_selected_tab, mmode, xmode, pmode)):
+            return unloader(self,p)
+
         p.extra_generation_params.update({
             "RP Active":active,
             "RP Divide mode": rp_selected_tab,
@@ -609,7 +614,8 @@ class Script(modules.scripts.Script):
                 denoiserdealer(self, True)
             else:
                 hook_forwards(self, p, remove = True)
-                setuploras(self)
+                if not self.native:
+                    setuploras(self)
                 # SBM It is vital to use local activation because callback registration is permanent,
                 # and there are multiple script instances (txt2img / img2img). 
 
@@ -644,7 +650,9 @@ class Script(modules.scripts.Script):
             p.disable_extra_networks = False
 
     def process_before_every_sampling(self, p, *args, **kwargs):
-        if self.active and forge and self.need_hook:
+        if self.active and self.native:
+            rn.install(self, p, kwargs.get("x"))
+        elif self.active and forge and self.need_hook:
             hook_forwards(self, p)
 
     def before_hr(self, p, active, _, rp_selected_tab, mmode, xmode, pmode, aratios, bratios,
@@ -678,7 +686,7 @@ class Script(modules.scripts.Script):
             p.all_negative_prompts[p.iteration * p.batch_size:(p.iteration + 1) * p.batch_size] = self.all_negative_prompts[p.iteration * p.batch_size:(p.iteration + 1) * p.batch_size]
             if "Pro" in self.mode:
                 reset_pmasks(self)
-            if "La" in self.calc:
+            if "La" in self.calc and not self.native: # no region LoRA on the native families
                 lora_namer(self, p, lnter, lnur)
                 try:
                     import lora
@@ -905,7 +913,7 @@ def tokendealer(self, p):
 
     padd = 0
 
-    tokenizer = get_tokenize_line(self, p)
+    tokenizer = None if self.is_llm_te else get_tokenize_line(self, p)
 
     if tokenizer is None or self.is_llm_te:
         if "La" not in self.calc and not self.dit_attn:

@@ -547,6 +547,8 @@ def hook_moss_attention(self, remove=False):
 
 def hook_forwards(self, p, remove=False):
     self.need_hook = not remove
+    if getattr(self, "native", False): # reForge's native families, see reforge_native.py
+        return
     root = p.sd_model.forge_objects.unet.model if forge else p.sd_model.model.diffusion_model
     import scripts.latent as lat
 

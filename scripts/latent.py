@@ -326,16 +326,16 @@ def denoiser_callback_s(self, params: CFGDenoiserParams):
     if hasattr(params,"text_cond") and params.text_cond is not None:
         if "DictWithShape" in params.text_cond.__class__.__name__:
             self.cshape = params.text_cond[list(params.text_cond.keys())[0]].shape[1]
-        else:
+        elif torch.is_tensor(params.text_cond): # reForge's native route passes lists of conditionings
             self.cshape = params.text_cond.shape[1]
 
     if hasattr(params,"text_uncond") and params.text_uncond is not None:
         if "DictWithShape" in params.text_uncond.__class__.__name__:
             self.ucshape = params.text_uncond[list(params.text_uncond.keys())[0]].shape[1]
-        else:
+        elif torch.is_tensor(params.text_uncond):
             self.ucshape = params.text_uncond.shape[1]
 
-    if self.only_r and not self.diff:
+    if self.only_r and not self.diff or getattr(self, "native", False):
         return
 
     if self.hr_returner():
