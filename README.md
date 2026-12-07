@@ -9,6 +9,22 @@
 [<img src="https://img.shields.io/badge/言語-日本語-green.svg?style=plastic" height="25" />](https://github.com/hako-mikan/sd-webui-regional-prompter/blob/main/README.JP.md)
 [<img src="https://img.shields.io/badge/Support-%E2%99%A5-magenta.svg?logo=github&style=plastic" height="25" />](https://github.com/sponsors/hako-mikan)
 
+## reForge
+This fork runs Regional Prompter on the native model families of [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge), the ones it samples with ComfyUI's sampler:
+
+| Model \ Mode  | Latent | Attention | Region LoRA |
+|---------------|--------|-----------|-------------|
+| Anima         | ○      | ○         | ×           |
+| MOSS-Image    | ○      | ○         | ×           |
+| Krea2         | ○      | ○         | ×           |
+
+Prompt mode and the region LoRA of Latent mode are not available on these models. SD 1.5 and SDXL work as in the original extension.
+
+To install it, clone this repository into the `extensions` folder of reForge. The default branch is `reforge`.
+```
+git clone https://github.com/Panchovix/sd-webui-regional-prompter-reforge extensions/sd-webui-regional-prompter-reforge
+```
+
 ## Updates 2026.10.25.0100 (JST)
 - support MOSS-Image on Forge Neo, in Latent and Attention mode
 - fix Regional Prompter doing nothing on A1111 and reForge since the update of 2026.09.04, which raised `No module named 'backend'` there
