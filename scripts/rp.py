@@ -62,7 +62,7 @@ PTPRESETALT = os.path.join(paths.script_path, "scripts")
 def lange(l):
     return range(len(l))
 
-orig_batch_cond_uncond = shared.opts.batch_cond_uncond if hasattr(shared.opts,"batch_cond_uncond") else shared.batch_cond_uncond
+orig_batch_cond_uncond = shared.opts.batch_cond_uncond if "batch_cond_uncond" in shared.opts.data_labels else getattr(shared, "batch_cond_uncond", True)
 
 PRESETSDEF =[
     ["Vertical-3", "Vertical",'1,1,1',"",False,False,False,"Attention",False,"0","0"],
@@ -606,7 +606,7 @@ class Script(modules.scripts.Script):
             ##### calcmode 
             if "Att" in calcmode:
                 hook_forwards(self, p)
-                if hasattr(shared.opts,"batch_cond_uncond"):
+                if "batch_cond_uncond" in shared.opts.data_labels:
                     shared.opts.batch_cond_uncond = orig_batch_cond_uncond
                 else:                    
                     shared.batch_cond_uncond = orig_batch_cond_uncond
@@ -735,7 +735,7 @@ def unloader(self,p):
 
     self.__init__()
     
-    if hasattr(shared.opts,"batch_cond_uncond"):
+    if "batch_cond_uncond" in shared.opts.data_labels:
         shared.opts.batch_cond_uncond = orig_batch_cond_uncond
     else:                    
         shared.batch_cond_uncond = orig_batch_cond_uncond
@@ -753,7 +753,7 @@ def denoiserdealer(self, only_r):
     if self.calc =="Latent": # prompt mode use only denoiser callbacks
         if not hasattr(self,"dd_callbacks"):
             self.dd_callbacks = on_cfg_denoised(self.denoised_callback)
-        if hasattr(shared.opts,"batch_cond_uncond"):
+        if "batch_cond_uncond" in shared.opts.data_labels:
             shared.opts.batch_cond_uncond = False
         else:                    
             shared.batch_cond_uncond = False
