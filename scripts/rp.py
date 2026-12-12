@@ -117,10 +117,10 @@ def ui_tab(mode, submode, eladd):
             if IS_GRADIO_4:
                 if disable_image_editor:
                     polymask = gr.Image(label = "Image",elem_id="polymask" + eladd,
-                                source = "upload", mirror_webcam = False, type = "numpy")#.style(height=480)
+                                sources = ["upload"], type = "numpy")#.style(height=480)
                 else:
                     polymask = gr.ImageEditor(elem_id="polymask" + eladd, image_mode = "RGB",canvas_size = (512,512),
-                        source = "upload", mirror_webcam = False, type = "numpy", tool = "sketch",
+                        sources = ["upload"], type = "numpy",
                         brush = gr.Brush(colors=["#804040"], color_mode='fixed'))#.style(height=480)
             else:
                 polymask = gr.Image(label = "Do not upload here until bugfix",elem_id="polymask" + eladd,
@@ -349,8 +349,8 @@ class Script(modules.scripts.Script):
                 usencom = gr.Checkbox(value=False, label="Use common negative prompt",interactive=True,elem_id="RP_usecommon_negative" + eladd)
             
             # Tabbed modes.
+            rp_selected_tab = gr.State("Matrix") # State component to document current tab for gen.
             with gr.Tabs(elem_id="RP_mode" + eladd) as tabs:
-                rp_selected_tab = gr.State("Matrix") # State component to document current tab for gen.
                 # ltabs = []
                 ltabp = []
                 for (i, (md,smd)) in enumerate(RPMODES):
