@@ -378,7 +378,7 @@ class Script(modules.scripts.Script):
                 lnter = gr.Textbox(label="LoRA in negative textencoder",value="0",interactive=True,elem_id="RP_ne_tenc_ratio_negative" + eladd,visible=True)
                 lnur = gr.Textbox(label="LoRA in negative U-net",value="0",interactive=True,elem_id="RP_ne_unet_ratio_negative" + eladd,visible=True)
             with gr.Row():
-                options = gr.CheckboxGroup(value=False, label="Options",choices=OPTIONLIST, interactive=True, elem_id="RP_options" + eladd)
+                options = gr.CheckboxGroup(value=[], label="Options",choices=OPTIONLIST, interactive=True, elem_id="RP_options" + eladd)
                 options_text = gr.Textbox(visible=False, value = "")
             mode = gr.Textbox(value = "Matrix",visible = False, elem_id="RP_divide_mode" + eladd)
 
